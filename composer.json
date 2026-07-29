@@ -33,7 +33,7 @@
   "homepage": "https://runapi.ai/models/grok-imagine",
   "support": {
     "source": "https://github.com/runapi-ai/grok-imagine-php",
-    "docs": "https://runapi.ai/docs#sdk-grok-imagine",
+    "docs": "https://runapi.ai/docs/resources/sdks",
     "issues": "https://github.com/runapi-ai/grok-imagine-php/issues"
   },
   "keywords": [
