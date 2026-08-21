@@ -9,6 +9,7 @@ use RunApi\Core\ClientOptions;
 use RunApi\GrokImagine\Resources\EditImage;
 use RunApi\GrokImagine\Resources\ExtendVideo;
 use RunApi\GrokImagine\Resources\ImageToVideo;
+use RunApi\GrokImagine\Resources\SegmentMap;
 use RunApi\GrokImagine\Resources\TextToImage;
 use RunApi\GrokImagine\Resources\TextToVideo;
 use RunApi\GrokImagine\Resources\UpscaleImage;
@@ -24,6 +25,10 @@ final class GrokImagineClient extends BaseClient
      * Text to image operations.
      */
     public readonly TextToImage $textToImage;
+    /**
+     * Segment map operations.
+     */
+    public readonly SegmentMap $segmentMap;
     /**
      * Text to video operations.
      */
@@ -52,6 +57,7 @@ final class GrokImagineClient extends BaseClient
     {
         parent::__construct($options);
         $this->textToImage = TextToImage::fromHttp($this->http);
+        $this->segmentMap = SegmentMap::fromHttp($this->http);
         $this->textToVideo = TextToVideo::fromHttp($this->http);
         $this->imageToVideo = ImageToVideo::fromHttp($this->http);
         $this->editImage = EditImage::fromHttp($this->http);

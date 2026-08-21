@@ -11,9 +11,11 @@ use RunApi\Core\Errors\ValidationException;
 use RunApi\Core\Tests\Fixtures\QueueHttpClient;
 use RunApi\GrokImagine\GrokImagineClient;
 use RunApi\GrokImagine\Models\CompletedImageTaskResponse;
+use RunApi\GrokImagine\Models\CompletedSegmentMapTaskResponse;
 use RunApi\GrokImagine\Resources\EditImage;
 use RunApi\GrokImagine\Resources\ExtendVideo;
 use RunApi\GrokImagine\Resources\ImageToVideo;
+use RunApi\GrokImagine\Resources\SegmentMap;
 use RunApi\GrokImagine\Resources\TextToImage;
 use RunApi\GrokImagine\Resources\TextToVideo;
 use RunApi\GrokImagine\Resources\UpscaleImage;
@@ -25,6 +27,7 @@ final class GrokImagineClientTest extends TestCase
         $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: new QueueHttpClient([]), maxRetries: 0));
 
         self::assertInstanceOf(TextToImage::class, $client->textToImage);
+        self::assertInstanceOf(SegmentMap::class, $client->segmentMap);
         self::assertInstanceOf(TextToVideo::class, $client->textToVideo);
         self::assertInstanceOf(ImageToVideo::class, $client->imageToVideo);
         self::assertInstanceOf(EditImage::class, $client->editImage);
@@ -53,6 +56,51 @@ final class GrokImagineClientTest extends TestCase
         self::assertSame('grok-imagine-text-to-image', $body['model']);
         self::assertArrayNotHasKey('callback_url', $body);
         self::assertArrayNotHasKey('seed', $body);
+    }
+
+    public function testImage2SegmentMapAndEditUseTaskBasedInputs(): void
+    {
+        $transport = new QueueHttpClient([
+            new Response(200, [], '{"id":"segment_map"}'),
+            new Response(200, [], '{"id":"edit_image"}'),
+        ]);
+        $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
+
+        $client->segmentMap->create([
+            'model' => 'grok-imagine-image-2-0',
+            'source_task_id' => 'text_image_task',
+        ]);
+        $client->editImage->create([
+            'model' => 'grok-imagine-image-2-0',
+            'source_task_id' => 'segment_map',
+            'mask_indices' => [1, 3],
+            'prompt' => 'Replace the foreground',
+        ]);
+
+        $segmentBody = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
+        $editBody = json_decode((string) $transport->requests[1]->getBody(), true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertSame('/api/v1/grok_imagine/segment_map', $transport->requests[0]->getUri()->getPath());
+        self::assertSame('text_image_task', $segmentBody['source_task_id']);
+        self::assertSame('/api/v1/grok_imagine/edit_image', $transport->requests[1]->getUri()->getPath());
+        self::assertSame('segment_map', $editBody['source_task_id']);
+        self::assertSame([1, 3], $editBody['mask_indices']);
+    }
+
+    public function testSegmentMapRunReturnsTypedSegments(): void
+    {
+        $transport = new QueueHttpClient([
+            new Response(200, [], '{"id":"segment_map_1"}'),
+            new Response(200, [], '{"id":"segment_map_1","status":"completed","segments":[{"url":"https://file.runapi.ai/segment.png","name":"subject","index":1}]}'),
+        ]);
+        $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
+
+        $result = $client->segmentMap->run(['model' => 'grok-imagine-image-2-0', 'source_task_id' => 'image_2']);
+
+        self::assertInstanceOf(CompletedSegmentMapTaskResponse::class, $result);
+        self::assertSame('https://file.runapi.ai/segment.png', $result->segments[0]->url);
+        self::assertSame('subject', $result->segments[0]->name);
+        self::assertSame(1, $result->segments[0]->index);
     }
 
     public function testRunReturnsTypedCompletedResponseAndPreservesUnknownFields(): void

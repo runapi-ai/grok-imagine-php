@@ -22,8 +22,10 @@ readonly class EditImage extends TypedConfiguredResource
      *
      * @param array{
      *   model: string,
-     *   prompt: string,
-     *   source_image_url: string,
+     *   prompt?: string,
+     *   source_image_url?: string,
+     *   source_task_id?: string,
+     *   mask_indices?: list<int>,
      *   callback_url?: string
      * } $params
      */
@@ -48,8 +50,10 @@ readonly class EditImage extends TypedConfiguredResource
      *
      * @param array{
      *   model: string,
-     *   prompt: string,
-     *   source_image_url: string,
+     *   prompt?: string,
+     *   source_image_url?: string,
+     *   source_task_id?: string,
+     *   mask_indices?: list<int>,
      *   callback_url?: string
      * } $params
      */

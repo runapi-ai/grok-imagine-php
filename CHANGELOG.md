@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.1.4](https://github.com/runapi-ai/grok-imagine-php/releases/tag/v0.1.4) - 2026-08-21
+
+### Added
+- Add typed Image 2.0 text-to-image, segment-map, and segment-backed image editing support.
+
+
 ## [v0.1.3](https://github.com/runapi-ai/grok-imagine-php/releases/tag/v0.1.3) - 2026-07-20
 
 ### Breaking
