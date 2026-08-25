@@ -13,7 +13,10 @@ use RunApi\GrokImagine\Models\ImageTaskResponse;
 use RunApi\GrokImagine\Types;
 
 /**
- * Applies prompt-guided edits to a source image.
+ * Applies prompt-guided edits to source images.
+ *
+ * Image 2.0 accepts one to five source_image_urls and an aspect_ratio. The
+ * legacy edit model continues to accept one source_image_url.
  */
 readonly class EditImage extends TypedConfiguredResource
 {
@@ -24,8 +27,9 @@ readonly class EditImage extends TypedConfiguredResource
      *   model: string,
      *   prompt?: string,
      *   source_image_url?: string,
-     *   source_task_id?: string,
-     *   mask_indices?: list<int>,
+     *   source_image_urls?: list<string>,
+     *   aspect_ratio?: string,
+     *   enable_safety_checker?: bool,
      *   callback_url?: string
      * } $params
      */
@@ -52,8 +56,9 @@ readonly class EditImage extends TypedConfiguredResource
      *   model: string,
      *   prompt?: string,
      *   source_image_url?: string,
-     *   source_task_id?: string,
-     *   mask_indices?: list<int>,
+     *   source_image_urls?: list<string>,
+     *   aspect_ratio?: string,
+     *   enable_safety_checker?: bool,
      *   callback_url?: string
      * } $params
      */

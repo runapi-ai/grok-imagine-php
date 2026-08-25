@@ -58,7 +58,7 @@ final class GrokImagineClientTest extends TestCase
         self::assertArrayNotHasKey('seed', $body);
     }
 
-    public function testImage2SegmentMapAndEditUseTaskBasedInputs(): void
+    public function testImage2SegmentMapAndEditUseTheirDistinctInputs(): void
     {
         $transport = new QueueHttpClient([
             new Response(200, [], '{"id":"segment_map"}'),
@@ -72,8 +72,11 @@ final class GrokImagineClientTest extends TestCase
         ]);
         $client->editImage->create([
             'model' => 'grok-imagine-image-2-0',
-            'source_task_id' => 'segment_map',
-            'mask_indices' => [1, 3],
+            'source_image_urls' => [
+                'https://cdn.runapi.ai/public/samples/image.jpg',
+                'https://cdn.runapi.ai/public/samples/reference.png',
+            ],
+            'aspect_ratio' => '16:9',
             'prompt' => 'Replace the foreground',
         ]);
 
@@ -83,8 +86,100 @@ final class GrokImagineClientTest extends TestCase
         self::assertSame('/api/v1/grok_imagine/segment_map', $transport->requests[0]->getUri()->getPath());
         self::assertSame('text_image_task', $segmentBody['source_task_id']);
         self::assertSame('/api/v1/grok_imagine/edit_image', $transport->requests[1]->getUri()->getPath());
-        self::assertSame('segment_map', $editBody['source_task_id']);
-        self::assertSame([1, 3], $editBody['mask_indices']);
+        self::assertSame([
+            'https://cdn.runapi.ai/public/samples/image.jpg',
+            'https://cdn.runapi.ai/public/samples/reference.png',
+        ], $editBody['source_image_urls']);
+        self::assertSame('16:9', $editBody['aspect_ratio']);
+        self::assertArrayNotHasKey('source_task_id', $editBody);
+        self::assertArrayNotHasKey('mask_indices', $editBody);
+    }
+
+    public function testImage2EditAllowsPromptToBeOmitted(): void
+    {
+        $transport = new QueueHttpClient([
+            new Response(200, [], '{"id":"edit_image"}'),
+        ]);
+        $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
+
+        $client->editImage->create([
+            'model' => 'grok-imagine-image-2-0',
+            'source_image_urls' => ['https://cdn.runapi.ai/public/samples/image.jpg'],
+            'aspect_ratio' => 'auto',
+        ]);
+
+        $body = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertArrayNotHasKey('prompt', $body);
+        self::assertSame('auto', $body['aspect_ratio']);
+    }
+
+    public function testLegacyEditImageKeepsSingleSourceImageContract(): void
+    {
+        $transport = new QueueHttpClient([
+            new Response(200, [], '{"id":"legacy_edit"}'),
+        ]);
+        $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
+
+        $client->editImage->create([
+            'model' => 'grok-imagine-edit-image',
+            'source_image_url' => 'https://cdn.runapi.ai/public/samples/image.jpg',
+            'prompt' => 'Replace the foreground',
+            'enable_safety_checker' => true,
+        ]);
+
+        $body = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertSame('https://cdn.runapi.ai/public/samples/image.jpg', $body['source_image_url']);
+        self::assertTrue($body['enable_safety_checker']);
+        self::assertArrayNotHasKey('source_image_urls', $body);
+        self::assertArrayNotHasKey('aspect_ratio', $body);
+    }
+
+    public function testImage2EditRejectsTaskBasedInputs(): void
+    {
+        $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: new QueueHttpClient([]), maxRetries: 0));
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('source_task_id is not allowed when model is grok-imagine-image-2-0');
+
+        $client->editImage->create([
+            'model' => 'grok-imagine-image-2-0',
+            'source_image_urls' => ['https://cdn.runapi.ai/public/samples/image.jpg'],
+            'aspect_ratio' => '1:1',
+            'source_task_id' => 'segment_map',
+        ]);
+    }
+
+    public function testImage2EditRejectsMoreThanFiveSourceImages(): void
+    {
+        $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: new QueueHttpClient([]), maxRetries: 0));
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('source_image_urls must contain between 1 and 5 items');
+
+        $client->editImage->create([
+            'model' => 'grok-imagine-image-2-0',
+            'source_image_urls' => array_fill(0, 6, 'https://cdn.runapi.ai/public/samples/image.jpg'),
+            'aspect_ratio' => '1:1',
+        ]);
+    }
+
+    public function testSegmentMapAcceptsPublicImageUrl(): void
+    {
+        $transport = new QueueHttpClient([
+            new Response(200, [], '{"id":"segment_map_url"}'),
+        ]);
+        $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
+
+        $client->segmentMap->create([
+            'model' => 'grok-imagine-image-2-0',
+            'image_url' => 'https://cdn.runapi.ai/public/samples/image.jpg',
+        ]);
+
+        $body = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('https://cdn.runapi.ai/public/samples/image.jpg', $body['image_url']);
+        self::assertArrayNotHasKey('source_task_id', $body);
     }
 
     public function testSegmentMapRunReturnsTypedSegments(): void

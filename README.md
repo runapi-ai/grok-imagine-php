@@ -37,6 +37,19 @@ $result = $client->textToImage->run([
 echo reset($result->images)->url . PHP_EOL;
 ```
 
+## Edit with Image 2.0
+
+Image 2.0 edits one to five source images directly. Provide the source URLs and output aspect ratio; the edit prompt is optional. The task-based `source_task_id` and `mask_indices` fields are no longer accepted by this request.
+
+```php
+$edit = $client->editImage->create([
+    'model' => 'grok-imagine-image-2-0',
+    'source_image_urls' => ['https://cdn.runapi.ai/public/samples/input.png'],
+    'aspect_ratio' => '1:1',
+    'prompt' => 'Change the background to a sunset beach',
+]);
+```
+
 Use `create()` to submit a task and return quickly, `get()` to fetch the latest task state, and `run()` when a script should create and poll until completion. In web request handlers, prefer `create()` plus webhook or later `get()` polling so a worker is not held open.
 
 Returned file URLs are temporary. Download and store generated files in your own durable storage within the retention window.

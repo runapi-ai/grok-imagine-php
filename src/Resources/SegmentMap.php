@@ -13,14 +13,16 @@ use RunApi\GrokImagine\Models\SegmentMapTaskResponse;
 use RunApi\GrokImagine\Types;
 
 /**
- * Creates an editable segmentation map from an Image 2.0 text-to-image task.
+ * Creates an editable segmentation map from a public image URL.
+ * The source_task_id input remains accepted for compatibility; use image_url instead when available.
  */
 readonly class SegmentMap extends TypedConfiguredResource
 {
     /**
      * @param array{
      *   model: string,
-     *   source_task_id: string,
+     *   image_url?: string,
+     *   source_task_id?: string,
      *   callback_url?: string
      * } $params
      */
@@ -40,7 +42,8 @@ readonly class SegmentMap extends TypedConfiguredResource
     /**
      * @param array{
      *   model: string,
-     *   source_task_id: string,
+     *   image_url?: string,
+     *   source_task_id?: string,
      *   callback_url?: string
      * } $params
      */
