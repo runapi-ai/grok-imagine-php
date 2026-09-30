@@ -10,7 +10,6 @@ use RunApi\Core\RequestOptions;
 use RunApi\Core\Resources\TypedConfiguredResource;
 use RunApi\GrokImagine\Models\CompletedImageTaskResponse;
 use RunApi\GrokImagine\Models\ImageTaskResponse;
-use RunApi\GrokImagine\Types;
 
 /**
  * Increases the resolution of a previously generated Grok Imagine video.
@@ -67,10 +66,8 @@ readonly class UpscaleImage extends TypedConfiguredResource
         return new self(
             $http,
             '/api/v1/grok_imagine/upscale_image',
-            'grok-imagine/upscale-image',
             ImageTaskResponse::class,
             CompletedImageTaskResponse::class,
-            Types::UPSCALE_IMAGE_MODELS,
             'upscale-image',
             ImageTaskResponse::class,
             CompletedImageTaskResponse::class,

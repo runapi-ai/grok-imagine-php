@@ -10,7 +10,6 @@ use RunApi\Core\RequestOptions;
 use RunApi\Core\Resources\TypedConfiguredResource;
 use RunApi\GrokImagine\Models\CompletedSegmentMapTaskResponse;
 use RunApi\GrokImagine\Models\SegmentMapTaskResponse;
-use RunApi\GrokImagine\Types;
 
 /**
  * Creates an editable segmentation map from a public image URL.
@@ -60,10 +59,8 @@ readonly class SegmentMap extends TypedConfiguredResource
         return new self(
             $http,
             '/api/v1/grok_imagine/segment_map',
-            'grok-imagine/segment-map',
             SegmentMapTaskResponse::class,
             CompletedSegmentMapTaskResponse::class,
-            Types::SEGMENT_MAP_MODELS,
             'segment-map',
             SegmentMapTaskResponse::class,
             CompletedSegmentMapTaskResponse::class,

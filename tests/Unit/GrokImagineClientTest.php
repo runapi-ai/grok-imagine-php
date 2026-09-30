@@ -38,16 +38,14 @@ final class GrokImagineClientTest extends TestCase
     public function testCreatePostsCompactedBodyToCorrectPath(): void
     {
         $transport = new QueueHttpClient([
-            new Response(200, [], '{"id":"task_1"}'),
-        ]);
+            new Response(200, [], '{"id":"task_1"}')]);
         $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $task = $client->textToImage->create([
             'model' => 'grok-imagine-text-to-image',
             'prompt' => 'A product render',
             'callback_url' => '',
-            'seed' => null,
-        ]);
+            'seed' => null]);
 
         $body = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
 
@@ -62,23 +60,19 @@ final class GrokImagineClientTest extends TestCase
     {
         $transport = new QueueHttpClient([
             new Response(200, [], '{"id":"segment_map"}'),
-            new Response(200, [], '{"id":"edit_image"}'),
-        ]);
+            new Response(200, [], '{"id":"edit_image"}')]);
         $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $client->segmentMap->create([
             'model' => 'grok-imagine-image-2-0',
-            'source_task_id' => 'text_image_task',
-        ]);
+            'source_task_id' => 'text_image_task']);
         $client->editImage->create([
             'model' => 'grok-imagine-image-2-0',
             'source_image_urls' => [
                 'https://cdn.runapi.ai/public/samples/image.jpg',
-                'https://cdn.runapi.ai/public/samples/reference.png',
-            ],
+                'https://cdn.runapi.ai/public/samples/reference.png'],
             'aspect_ratio' => '16:9',
-            'prompt' => 'Replace the foreground',
-        ]);
+            'prompt' => 'Replace the foreground']);
 
         $segmentBody = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
         $editBody = json_decode((string) $transport->requests[1]->getBody(), true, flags: JSON_THROW_ON_ERROR);
@@ -88,8 +82,7 @@ final class GrokImagineClientTest extends TestCase
         self::assertSame('/api/v1/grok_imagine/edit_image', $transport->requests[1]->getUri()->getPath());
         self::assertSame([
             'https://cdn.runapi.ai/public/samples/image.jpg',
-            'https://cdn.runapi.ai/public/samples/reference.png',
-        ], $editBody['source_image_urls']);
+            'https://cdn.runapi.ai/public/samples/reference.png'], $editBody['source_image_urls']);
         self::assertSame('16:9', $editBody['aspect_ratio']);
         self::assertArrayNotHasKey('source_task_id', $editBody);
         self::assertArrayNotHasKey('mask_indices', $editBody);
@@ -98,15 +91,13 @@ final class GrokImagineClientTest extends TestCase
     public function testImage2EditAllowsPromptToBeOmitted(): void
     {
         $transport = new QueueHttpClient([
-            new Response(200, [], '{"id":"edit_image"}'),
-        ]);
+            new Response(200, [], '{"id":"edit_image"}')]);
         $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $client->editImage->create([
             'model' => 'grok-imagine-image-2-0',
             'source_image_urls' => ['https://cdn.runapi.ai/public/samples/image.jpg'],
-            'aspect_ratio' => 'auto',
-        ]);
+            'aspect_ratio' => 'auto']);
 
         $body = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
 
@@ -117,16 +108,14 @@ final class GrokImagineClientTest extends TestCase
     public function testLegacyEditImageKeepsSingleSourceImageContract(): void
     {
         $transport = new QueueHttpClient([
-            new Response(200, [], '{"id":"legacy_edit"}'),
-        ]);
+            new Response(200, [], '{"id":"legacy_edit"}')]);
         $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $client->editImage->create([
             'model' => 'grok-imagine-edit-image',
             'source_image_url' => 'https://cdn.runapi.ai/public/samples/image.jpg',
             'prompt' => 'Replace the foreground',
-            'enable_safety_checker' => true,
-        ]);
+            'enable_safety_checker' => true]);
 
         $body = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
 
@@ -136,46 +125,15 @@ final class GrokImagineClientTest extends TestCase
         self::assertArrayNotHasKey('aspect_ratio', $body);
     }
 
-    public function testImage2EditRejectsTaskBasedInputs(): void
-    {
-        $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: new QueueHttpClient([]), maxRetries: 0));
-
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('source_task_id is not allowed when model is grok-imagine-image-2-0');
-
-        $client->editImage->create([
-            'model' => 'grok-imagine-image-2-0',
-            'source_image_urls' => ['https://cdn.runapi.ai/public/samples/image.jpg'],
-            'aspect_ratio' => '1:1',
-            'source_task_id' => 'segment_map',
-        ]);
-    }
-
-    public function testImage2EditRejectsMoreThanFiveSourceImages(): void
-    {
-        $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: new QueueHttpClient([]), maxRetries: 0));
-
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('source_image_urls must contain between 1 and 5 items');
-
-        $client->editImage->create([
-            'model' => 'grok-imagine-image-2-0',
-            'source_image_urls' => array_fill(0, 6, 'https://cdn.runapi.ai/public/samples/image.jpg'),
-            'aspect_ratio' => '1:1',
-        ]);
-    }
-
     public function testSegmentMapAcceptsPublicImageUrl(): void
     {
         $transport = new QueueHttpClient([
-            new Response(200, [], '{"id":"segment_map_url"}'),
-        ]);
+            new Response(200, [], '{"id":"segment_map_url"}')]);
         $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $client->segmentMap->create([
             'model' => 'grok-imagine-image-2-0',
-            'image_url' => 'https://cdn.runapi.ai/public/samples/image.jpg',
-        ]);
+            'image_url' => 'https://cdn.runapi.ai/public/samples/image.jpg']);
 
         $body = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('https://cdn.runapi.ai/public/samples/image.jpg', $body['image_url']);
@@ -186,8 +144,7 @@ final class GrokImagineClientTest extends TestCase
     {
         $transport = new QueueHttpClient([
             new Response(200, [], '{"id":"segment_map_1"}'),
-            new Response(200, [], '{"id":"segment_map_1","status":"completed","segments":[{"url":"https://file.runapi.ai/segment.png","name":"subject","index":1}]}'),
-        ]);
+            new Response(200, [], '{"id":"segment_map_1","status":"completed","segments":[{"url":"https://file.runapi.ai/segment.png","name":"subject","index":1}],"usage":{"cost":0.05}}')]);
         $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $result = $client->segmentMap->run(['model' => 'grok-imagine-image-2-0', 'source_task_id' => 'image_2']);
@@ -202,14 +159,12 @@ final class GrokImagineClientTest extends TestCase
     {
         $transport = new QueueHttpClient([
             new Response(200, [], '{"id":"task_1"}'),
-            new Response(200, [], '{"id":"task_1","status":"completed","images":[{"url":"https://file.runapi.ai/result"}],"extra_field":"kept"}'),
-        ]);
+            new Response(200, [], '{"id":"task_1","status":"completed","images":[{"url":"https://file.runapi.ai/result"}],"extra_field":"kept","usage":{"cost":0.05}}')]);
         $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $result = $client->textToImage->run([
             'model' => 'grok-imagine-text-to-image',
-            'prompt' => 'A product render',
-        ]);
+            'prompt' => 'A product render']);
 
         self::assertInstanceOf(CompletedImageTaskResponse::class, $result);
         self::assertSame('https://file.runapi.ai/result', $result->images[0]->url);
@@ -221,8 +176,7 @@ final class GrokImagineClientTest extends TestCase
     {
         $transport = new QueueHttpClient([
             new Response(200, [], '{"id":"task_1"}'),
-            new Response(200, [], '{"id":"task_1","status":"completed"}'),
-        ]);
+            new Response(200, [], '{"id":"task_1","status":"completed","usage":{"cost":0.05}}')]);
         $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $this->expectException(ValidationException::class);
@@ -230,35 +184,18 @@ final class GrokImagineClientTest extends TestCase
 
         $client->textToImage->run([
             'model' => 'grok-imagine-text-to-image',
-            'prompt' => 'A product render',
-        ]);
-    }
-
-    public function testRejectsInvalidContractEnum(): void
-    {
-        $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: new QueueHttpClient([]), maxRetries: 0));
-
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('aspect_ratio must be one of the allowed values');
-
-        $client->textToImage->create([
-        'model' => 'grok-imagine-text-to-image',
-        'prompt' => 'A product render',
-        'aspect_ratio' => 'not-valid',
-        ]);
+            'prompt' => 'A product render']);
     }
 
     public function testSecondaryResourceUsesItsOwnPath(): void
     {
         $transport = new QueueHttpClient([
-            new Response(200, [], '{"id":"task_2"}'),
-        ]);
+            new Response(200, [], '{"id":"task_2"}')]);
         $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $client->textToVideo->create([
             'model' => 'grok-imagine-text-to-video',
-            'prompt' => 'A product render',
-        ]);
+            'prompt' => 'A product render']);
 
         self::assertSame('/api/v1/grok_imagine/text_to_video', $transport->requests[0]->getUri()->getPath());
     }
@@ -267,8 +204,7 @@ final class GrokImagineClientTest extends TestCase
     {
         $transport = new QueueHttpClient([
             new Response(200, [], '{"id":"task_preview_t2v"}'),
-            new Response(200, [], '{"id":"task_preview_i2v"}'),
-        ]);
+            new Response(200, [], '{"id":"task_preview_i2v"}')]);
         $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $client->textToVideo->create([
@@ -276,16 +212,14 @@ final class GrokImagineClientTest extends TestCase
             'prompt' => 'A quiet city rain scene',
             'aspect_ratio' => 'auto',
             'duration_seconds' => 15,
-            'output_resolution' => '720p',
-        ]);
+            'output_resolution' => '720p']);
         $client->imageToVideo->create([
             'model' => 'grok-imagine-video-1.5-preview',
             'source_image_url' => 'https://cdn.runapi.ai/public/samples/result.png',
             'prompt' => 'Animate the still image',
             'aspect_ratio' => 'auto',
             'duration_seconds' => 8,
-            'output_resolution' => '720p',
-        ]);
+            'output_resolution' => '720p']);
 
         $textBody = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
         $imageBody = json_decode((string) $transport->requests[1]->getBody(), true, flags: JSON_THROW_ON_ERROR);
@@ -302,8 +236,7 @@ final class GrokImagineClientTest extends TestCase
     {
         $transport = new QueueHttpClient([
             new Response(200, [], '{"id":"task_fast_t2v"}'),
-            new Response(200, [], '{"id":"task_fast_i2v"}'),
-        ]);
+            new Response(200, [], '{"id":"task_fast_i2v"}')]);
         $client = new GrokImagineClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $client->textToVideo->create([
@@ -312,8 +245,7 @@ final class GrokImagineClientTest extends TestCase
             'reference_image_urls' => ['https://cdn.runapi.ai/public/samples/result.png'],
             'aspect_ratio' => '16:9',
             'duration_seconds' => 5,
-            'output_resolution' => '720p',
-        ]);
+            'output_resolution' => '720p']);
         $client->imageToVideo->create([
             'model' => 'grok-imagine-video-1.5-fast',
             'source_image_url' => 'https://cdn.runapi.ai/public/samples/result.png',
@@ -321,8 +253,7 @@ final class GrokImagineClientTest extends TestCase
             'prompt' => 'Animate the still image',
             'aspect_ratio' => '3:2',
             'duration_seconds' => 21,
-            'output_resolution' => '720p',
-        ]);
+            'output_resolution' => '720p']);
 
         $textBody = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
         $imageBody = json_decode((string) $transport->requests[1]->getBody(), true, flags: JSON_THROW_ON_ERROR);

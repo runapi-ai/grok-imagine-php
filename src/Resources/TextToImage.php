@@ -10,7 +10,6 @@ use RunApi\Core\RequestOptions;
 use RunApi\Core\Resources\TypedConfiguredResource;
 use RunApi\GrokImagine\Models\CompletedImageTaskResponse;
 use RunApi\GrokImagine\Models\ImageTaskResponse;
-use RunApi\GrokImagine\Types;
 
 /**
  * Generates images from text prompts.
@@ -69,10 +68,8 @@ readonly class TextToImage extends TypedConfiguredResource
         return new self(
             $http,
             '/api/v1/grok_imagine/text_to_image',
-            'grok-imagine/text-to-image',
             ImageTaskResponse::class,
             CompletedImageTaskResponse::class,
-            Types::TEXT_TO_IMAGE_MODELS,
             'text-to-image',
             ImageTaskResponse::class,
             CompletedImageTaskResponse::class,

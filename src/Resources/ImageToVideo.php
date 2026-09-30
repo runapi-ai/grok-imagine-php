@@ -10,7 +10,6 @@ use RunApi\Core\RequestOptions;
 use RunApi\Core\Resources\TypedConfiguredResource;
 use RunApi\GrokImagine\Models\CompletedVideoTaskResponse;
 use RunApi\GrokImagine\Models\VideoTaskResponse;
-use RunApi\GrokImagine\Types;
 
 /**
  * Generates videos from reference images or a prior text-to-image task.
@@ -85,10 +84,8 @@ readonly class ImageToVideo extends TypedConfiguredResource
         return new self(
             $http,
             '/api/v1/grok_imagine/image_to_video',
-            'grok-imagine/image-to-video',
             VideoTaskResponse::class,
             CompletedVideoTaskResponse::class,
-            Types::IMAGE_TO_VIDEO_MODELS,
             'image-to-video',
             VideoTaskResponse::class,
             CompletedVideoTaskResponse::class,

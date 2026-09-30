@@ -10,7 +10,6 @@ use RunApi\Core\RequestOptions;
 use RunApi\Core\Resources\TypedConfiguredResource;
 use RunApi\GrokImagine\Models\CompletedVideoTaskResponse;
 use RunApi\GrokImagine\Models\VideoTaskResponse;
-use RunApi\GrokImagine\Types;
 
 /**
  * Appends new footage to a previously generated Grok Imagine video, starting from a chosen timestamp.
@@ -69,10 +68,8 @@ readonly class ExtendVideo extends TypedConfiguredResource
         return new self(
             $http,
             '/api/v1/grok_imagine/extend_video',
-            'grok-imagine/extend',
             VideoTaskResponse::class,
             CompletedVideoTaskResponse::class,
-            Types::EXTEND_VIDEO_MODELS,
             'extend-video',
             VideoTaskResponse::class,
             CompletedVideoTaskResponse::class,

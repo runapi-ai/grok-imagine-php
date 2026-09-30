@@ -10,7 +10,6 @@ use RunApi\Core\RequestOptions;
 use RunApi\Core\Resources\TypedConfiguredResource;
 use RunApi\GrokImagine\Models\CompletedImageTaskResponse;
 use RunApi\GrokImagine\Models\ImageTaskResponse;
-use RunApi\GrokImagine\Types;
 
 /**
  * Applies prompt-guided edits to source images.
@@ -78,10 +77,8 @@ readonly class EditImage extends TypedConfiguredResource
         return new self(
             $http,
             '/api/v1/grok_imagine/edit_image',
-            'grok-imagine/edit-image',
             ImageTaskResponse::class,
             CompletedImageTaskResponse::class,
-            Types::EDIT_IMAGE_MODELS,
             'edit-image',
             ImageTaskResponse::class,
             CompletedImageTaskResponse::class,

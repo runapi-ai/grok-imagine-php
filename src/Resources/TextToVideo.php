@@ -10,7 +10,6 @@ use RunApi\Core\RequestOptions;
 use RunApi\Core\Resources\TypedConfiguredResource;
 use RunApi\GrokImagine\Models\CompletedVideoTaskResponse;
 use RunApi\GrokImagine\Models\VideoTaskResponse;
-use RunApi\GrokImagine\Types;
 
 /**
  * Generates videos from text prompts.
@@ -79,10 +78,8 @@ readonly class TextToVideo extends TypedConfiguredResource
         return new self(
             $http,
             '/api/v1/grok_imagine/text_to_video',
-            'grok-imagine/text-to-video',
             VideoTaskResponse::class,
             CompletedVideoTaskResponse::class,
-            Types::TEXT_TO_VIDEO_MODELS,
             'text-to-video',
             VideoTaskResponse::class,
             CompletedVideoTaskResponse::class,
