@@ -28,7 +28,6 @@ readonly class EditImage extends TypedConfiguredResource
      *   source_image_url?: string,
      *   source_image_urls?: list<string>,
      *   aspect_ratio?: string,
-     *   enable_safety_checker?: bool,
      *   callback_url?: string
      * } $params
      */
@@ -57,7 +56,6 @@ readonly class EditImage extends TypedConfiguredResource
      *   source_image_url?: string,
      *   source_image_urls?: list<string>,
      *   aspect_ratio?: string,
-     *   enable_safety_checker?: bool,
      *   callback_url?: string
      * } $params
      */

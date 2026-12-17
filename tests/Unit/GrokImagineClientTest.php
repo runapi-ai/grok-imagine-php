@@ -114,13 +114,11 @@ final class GrokImagineClientTest extends TestCase
         $client->editImage->create([
             'model' => 'grok-imagine-edit-image',
             'source_image_url' => 'https://cdn.runapi.ai/public/samples/image.jpg',
-            'prompt' => 'Replace the foreground',
-            'enable_safety_checker' => true]);
+            'prompt' => 'Replace the foreground']);
 
         $body = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
 
         self::assertSame('https://cdn.runapi.ai/public/samples/image.jpg', $body['source_image_url']);
-        self::assertTrue($body['enable_safety_checker']);
         self::assertArrayNotHasKey('source_image_urls', $body);
         self::assertArrayNotHasKey('aspect_ratio', $body);
     }

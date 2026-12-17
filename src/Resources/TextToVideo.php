@@ -25,7 +25,6 @@ readonly class TextToVideo extends TypedConfiguredResource
      *   aspect_ratio?: string,
      *   callback_url?: string,
      *   duration_seconds?: int,
-     *   enable_safety_checker?: bool,
      *   motion_style?: string,
      *   output_resolution?: string,
      *   reference_image_urls?: list<string>
@@ -56,7 +55,6 @@ readonly class TextToVideo extends TypedConfiguredResource
      *   aspect_ratio?: string,
      *   callback_url?: string,
      *   duration_seconds?: int,
-     *   enable_safety_checker?: bool,
      *   motion_style?: string,
      *   output_resolution?: string,
      *   reference_image_urls?: list<string>
